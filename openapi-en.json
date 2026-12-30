@@ -1746,6 +1746,98 @@
         }
       }
     },
+    "/payment-link/links/payments/detail": {
+      "post": {
+        "tags": [
+          "Payment Links"
+        ],
+        "summary": "Get Payment Link Payment Details",
+        "description": "Get one successful payment by business order number, including the payer's name, email, phone, remark, and addresses.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentLinkPaymentDetailReq"
+              },
+              "example": {
+                "bizOrderNo": "PL-YYYYMMDD-XXXX",
+                "merchantId": "SAMPLE_MERCHANT_ID"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PaymentLinkResult"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PaymentLinkPaymentDetailResp"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getPaymentLinkPaymentDetail",
+        "servers": [
+          {
+            "url": "https://sandbox-api.yeahpay.net/acceptance/sandbox",
+            "description": "Sandbox",
+            "x-environment": "sandbox"
+          },
+          {
+            "url": "https://open-api.yeahpay.net/acceptance/acceptance-open-api",
+            "description": "Production environment",
+            "x-environment": "production"
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PaymentLinkVersionHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TimestampHeader"
+          },
+          {
+            "name": "algorithm",
+            "in": "header",
+            "required": true,
+            "description": "Signing algorithm, fixed to SHA-512",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SHA-512"
+              ],
+              "default": "SHA-512"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/NonceHeader"
+          }
+        ],
+        "x-mint": {
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/en/api-authentication\">Request Authentication</a> · <a href=\"/en/api-tester?operationId=getPaymentLinkPaymentDetail\">Signed request tester</a></p>",
+          "metadata": {
+            "zh-CN_link": "/api-reference/%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5/%E6%9F%A5%E8%AF%A2%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5%E4%BB%98%E6%AC%BE%E8%AF%A6%E6%83%85",
+            "en_link": "/en/api-reference/payment-links/get-payment-link-payment-details",
+            "zh-Hant_link": "/zh-hk/api-reference/%E6%94%AF%E4%BB%98%E9%80%A3%E7%B5%90/%E6%9F%A5%E8%A9%A2%E6%94%AF%E4%BB%98%E9%80%A3%E7%B5%90%E4%BB%98%E6%AC%BE%E8%A9%B3%E6%83%85"
+          }
+        }
+      }
+    },
     "/payment-link/links/modify": {
       "post": {
         "tags": [
@@ -5861,6 +5953,28 @@
           }
         ]
       },
+      "PaymentLinkPaymentDetailReq": {
+        "type": "object",
+        "required": [
+          "merchantId",
+          "bizOrderNo"
+        ],
+        "properties": {
+          "merchantId": {
+            "type": "string",
+            "description": "Merchant ID, which must match the merchant bound to appId",
+            "example": "SAMPLE_MERCHANT_ID"
+          },
+          "bizOrderNo": {
+            "type": "string",
+            "description": "Business order number from payments.records[].bizOrderNo returned by Get Payment Link Details. Returns 290106 if the payment does not exist, belongs to another merchant, or has not succeeded."
+          }
+        },
+        "example": {
+          "bizOrderNo": "PL-YYYYMMDD-XXXX",
+          "merchantId": "SAMPLE_MERCHANT_ID"
+        }
+      },
       "PaymentLinkDetailResp": {
         "type": "object",
         "properties": {
@@ -6044,24 +6158,6 @@
                       "type": "integer",
                       "format": "int64",
                       "description": "Unix timestamp in seconds"
-                    },
-                    "customerName": {
-                      "type": "string"
-                    },
-                    "customerEmail": {
-                      "type": "string"
-                    },
-                    "customerPhone": {
-                      "type": "string"
-                    },
-                    "customerRemark": {
-                      "type": "string"
-                    },
-                    "billingAddress": {
-                      "type": "string"
-                    },
-                    "shippingAddress": {
-                      "type": "string"
                     }
                   }
                 }
@@ -6079,6 +6175,73 @@
                 "type": "integer"
               }
             }
+          }
+        }
+      },
+      "PaymentLinkPaymentDetailResp": {
+        "type": "object",
+        "properties": {
+          "linkId": {
+            "type": "string",
+            "description": "Link ID"
+          },
+          "orderNo": {
+            "type": "string",
+            "description": "Platform payment order number"
+          },
+          "bizOrderNo": {
+            "type": "string",
+            "description": "Business order number, such as PL-YYYYMMDD-XXXX"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Payment amount in cents"
+          },
+          "refundAmount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Refund amount in cents"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "paymentMethod": {
+            "type": "string",
+            "description": "Payment method name, such as AMEX_CARD"
+          },
+          "payCatalog": {
+            "type": "string",
+            "description": "Payment category, such as amex or wechat"
+          },
+          "paidTime": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unix timestamp in seconds"
+          },
+          "customerName": {
+            "type": "string",
+            "description": "Buyer name"
+          },
+          "customerEmail": {
+            "type": "string",
+            "description": "Buyer email"
+          },
+          "customerPhone": {
+            "type": "string",
+            "description": "Buyer phone"
+          },
+          "customerRemark": {
+            "type": "string",
+            "description": "Buyer remark"
+          },
+          "billingAddress": {
+            "type": "string",
+            "description": "Billing address"
+          },
+          "shippingAddress": {
+            "type": "string",
+            "description": "Shipping address"
           }
         }
       },
