@@ -1,10 +1,11 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { apiOperationLinks } from "./api-operation-links.mjs";
 
 const source = JSON.parse(await readFile(new URL("../openapi.json", import.meta.url), "utf8"));
 
 const translations = new Map(Object.entries({
   "沙箱环境": "Sandbox",
-  "商户 API 统一使用 open-api.yeahpay.net；沙箱入口前缀为 /acceptance/sandbox，接口后缀与生产一致。": "Merchant APIs use open-api.yeahpay.net. The sandbox prefix is /acceptance/sandbox, followed by the same operation suffix as production.",
+  "商户 API 的沙箱入口为 https://sandbox-api.yeahpay.net/acceptance/sandbox，生产域名为 https://open-api.yeahpay.net。": "The merchant API sandbox base URL is https://sandbox-api.yeahpay.net/acceptance/sandbox. The production domain is https://open-api.yeahpay.net.",
   "支付意图": "Payment Intents",
   "创建支付意图": "Create PaymentIntent",
   "查询支付意图": "Query PaymentIntent",
@@ -139,7 +140,7 @@ const translations = new Map(Object.entries({
   "未支付": "Unpaid",
   "本地卡标识": "Local card indicator",
   "查询支付方式": "Query payment methods",
-  "根据《YeahPay API 接口文档（SG_交易）2.1》整理。请求签名使用 SHA-512：按 URL、appId、timestamp、version、nonce、原始请求体、API key 的顺序，以换行符（ASCII 0x0A）连接后计算摘要。API key 仅参与签名，不作为请求头传输。": "Based on YeahPay API Documentation (SG Transactions) 2.1. Request signatures use SHA-512. Join URL, appId, timestamp, version, nonce, the raw request body, and API key in that order with line feeds (ASCII 0x0A), then calculate the digest. The API key is used only for signing and is never sent in a request header.",
+  "根据《YeahPay API 接口文档（SG_交易）2.1》整理。请求签名使用 SHA-512：按 URL、appId、timestamp、version、nonce、原始请求体、API key 的顺序，以换行符（ASCII 0x0A）连接后计算摘要。API key 仅参与签名，不作为请求头传输。\n\n收银台接口（getRedirectUrl、createIntent、queryIntentStatus）的沙箱请求前缀为 `/acceptance/sandbox/checkout`。其他商户 API 使用 `/acceptance/sandbox`。": "Based on YeahPay API Documentation (SG Transactions) 2.1. Request signatures use SHA-512. Join URL, appId, timestamp, version, nonce, the raw request body, and API key in that order with line feeds (ASCII 0x0A), then calculate the digest. The API key is used only for signing and is never sent in a request header.\n\nThe sandbox request prefix for Checkout endpoints (getRedirectUrl, createIntent, and queryIntentStatus) is `/acceptance/sandbox/checkout`. Other merchant APIs use `/acceptance/sandbox`.",
   "测试环境": "Test environment",
   "消费者信息，JSON 字符串": "Consumer information as a JSON string",
   "渠道交易时间": "Channel transaction time",
@@ -434,7 +435,7 @@ const translations = new Map(Object.entries({
   "UNLIMITED 不限次；LIMITED 限次": "UNLIMITED for unlimited payments; LIMITED for a payment count limit",
   "收款次数上限，LIMITED 必填": "Maximum payment count, required for LIMITED",
   "生效时间，秒级 Unix 时间戳。省略时默认约 1 分钟后生效；提供时须晚于当前时间，建议至少预留 60 秒，否则返回 290039。PENDING 期间不能付款，待 ACTIVE 后分享": "Effective time as a Unix timestamp in seconds. Defaults to about one minute later when omitted. Explicit values must be in the future; allow at least 60 seconds to avoid 290039. Payment is unavailable while PENDING; share after the link becomes ACTIVE.",
-  "失效时间，秒级 Unix 时间戳，示例值须按实际业务替换。附件记录测试环境存在 8 小时判定偏差，联调时请设置为当前时间加 8 小时以上并核对状态；生产按实际时刻处理": "Expiry as a Unix timestamp in seconds; replace example values for your use case. The supplied specification records an eight-hour test-environment clock discrepancy: allow over eight hours and verify status during integration. Production uses the actual intended time.",
+  "链接失效时间，使用秒级 Unix 时间戳。": "When the link expires, as a Unix timestamp in seconds.",
   "收款成功是否向商户邮箱发通知": "Whether to email the merchant after a successful payment",
   "通知邮件语种，不传按商户地区": "Notification email language; defaults according to merchant region",
   "自定义支付成功页文案": "Custom payment success page message",
@@ -515,7 +516,7 @@ const output = translate(source);
 for (const pathItem of Object.values(output.paths ?? {})) {
   for (const operation of Object.values(pathItem ?? {})) {
     if (!operation?.operationId || !operation["x-mint"]?.content) continue;
-    operation["x-mint"].content = `<Card title="Signed request tester" href="/en/api-tester?operationId=${operation.operationId}">Generate the signature and cURL for this operation.</Card>`;
+    operation["x-mint"].content = apiOperationLinks(operation.operationId, "en");
   }
 }
 

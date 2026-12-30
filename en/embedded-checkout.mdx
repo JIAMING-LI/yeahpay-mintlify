@@ -1,95 +1,47 @@
 ---
 title: "Embedded Checkout"
-description: "Embed YeahPay Checkout in your website, with server-side PaymentIntent creation and result confirmation"
+description: "Offer card payments, saved cards, and preauthorization on your own checkout page"
 zh-CN_link: "/embedded-checkout"
 en_link: "/en/embedded-checkout"
 zh-Hant_link: "/zh-hk/embedded-checkout"
 ---
 
-Embedded Checkout uses a PaymentIntent to manage each payment and a JavaScript SDK to mount a YeahPay iframe inside your website. Buyers enter card details, select saved cards, and complete authentication in Checkout. Your server creates PaymentIntents, signs requests, and confirms results.
+Let buyers pay on your own page without redirecting away, so fewer buyers drop off and repeat purchases are easier.
 
-<Note>
-  This guide follows merchant API V1.5 and browser SDK V1.0. Use the credentials for your selected merchant API environment. SDK scripts and initialization values are documented separately in the SDK guide.
-</Note>
+## Product overview
+
+Embedded Checkout is a payment component you embed directly on your own page. Buyers can enter card details, complete 3D Secure (3DS) verification, and confirm payment without leaving your domain. Checkout collects and processes sensitive data such as card numbers, expiry dates, and CVVs. This data never passes through the merchant's system. YeahPay takes responsibility for the associated PCI DSS compliance.
+
+Unified Checkout redirects buyers to a hosted page. Embedded Checkout keeps the checkout experience on your page, which suits businesses that prioritize conversion and a consistent brand experience.
+
+## Key features and benefits
+
+- **On-page checkout without redirects**. Embed the component anywhere on your page. Buyers stay on your domain throughout payment. The target checkout load success rate is at least 99%.
+- **Isolated card fields and PCI SAQ A scope**. YeahPay renders and encrypts the card number, expiry date, and CVV in isolated fields. The merchant page and surrounding scripts cannot read card details, and the security code is never stored.
+- **Saved cards for repeat purchases**. Buyers can save cards during payment and use them for one-click repeat purchases. Each buyer can save up to 20 cards. YeahPay handles the full lifecycle, including saving, querying, and deactivating cards.
+- **Built-in 3DS verification**. Card-network authentication happens within the component, keeping buyers on your page. This supports regions such as the EU and UK where 3DS is required.
+- **Final authorization and preauthorization**. Use Final Auth to charge immediately or Pre Auth to authorize and capture later for use cases such as hotels, car rentals, and deposits.
+- **Real-time status events**. Checkout sends events to your frontend when it loads, when payment ends, or when an error occurs. Use server-side queries or asynchronous notifications to confirm the result before fulfillment.
 
 ## Integration flow
 
-<Steps>
-  <Step title="Create a PaymentIntent on your server">
-    Use a unique `merchantOrderId` and a `requestId` for this creation request, then sign and call [Create PaymentIntent](/en/api-reference/payment-intents/create-paymentintent). Ordinary positive-amount new-card payments can omit `customerId`. For binding, saved-card display, or existing-Consent direct charges, first prepare a platform customer through the existing [Create customer API](/en/api-reference/subscription-payments/create-customer).
-  </Step>
-  <Step title="Mount the SDK on your frontend">
-    Send only the current payment's `paymentIntentId` and `paymentIntentToken` to the frontend. Follow the [SDK guide](/en/embedded-checkout-sdk) to create the element, register events, and mount Checkout.
-  </Step>
-  <Step title="Let the buyer pay or authenticate">
-    Buyers submit ordinary new-card payments and initial bindings in the SDK. An existing-Consent direct charge starts during `createIntent`; the SDK uses the original Token to query its status and handle authentication.
-  </Step>
-  <Step title="Confirm results on your server">
-    Verify and process success notifications idempotently, or call [Query PaymentIntent](/en/api-reference/payment-intents/query-paymentintent). Frontend events and browser redirects only control the user experience.
-  </Step>
-</Steps>
+1. **Create a Payment Intent**. Your server sends the amount, currency, merchant order number, and other details to the creation API. It receives a Payment Intent ID and a Payment Intent Token.
+2. **Pass the checkout credentials to the frontend**. Your server sends the Payment Intent ID and Payment Intent Token to the page. Server-side credentials stay on your server.
+3. **Load and mount checkout**. Load the YeahPay checkout script, initialize it with the token, and mount it in the target container. The component displays the available payment methods and the buyer's saved cards.
+4. **The buyer pays**. The buyer enters card details and submits payment. If the payment provider requires 3DS verification, the buyer completes it within the component.
+5. **Receive the payment result**. Checkout notifies the frontend so it can navigate to the appropriate page. Update the order status using a server-side Payment Intent query or an asynchronous notification.
+6. **Issue a refund if needed**. Call the refund API with the Payment Intent ID or merchant order number. The existing refund system handles the refund or reversal.
 
-## Environments and signing
+## Frequently asked questions
 
-API domain: `https://open-api.yeahpay.net`. Select Sandbox or Production on [Create PaymentIntent](/en/api-reference/payment-intents/create-paymentintent) and [Query PaymentIntent](/en/api-reference/payment-intents/query-paymentintent); the API reference and [signed request tester](/en/api-tester?operationId=createIntent) provide the complete path for each environment. Customer APIs use the same domain and their own documented paths.
+**How long is a Payment Intent Token valid?** It has the same lifecycle as its Payment Intent, which is valid for 24 hours by default. The token does not expire separately and does not need renewal. Once the Payment Intent expires, create a new order and reload checkout with a new token.
 
-Use the [common signing headers and rules](/en/signature). `Accept-Timezone` controls synchronous record timestamps; do not append `Z` to a time string without an offset.
+**Can a buyer retry after a payment fails?** Yes. The buyer can retry or change payment methods on the same Payment Intent. Up to 10 retries are allowed before the Payment Intent expires after 24 hours.
 
-The frontend SDK has no sandbox option. Its supported `test` and `pro` values are separate from the merchant API environment selector. See [Embedded SDK Integration](/en/embedded-checkout-sdk).
+**Do merchants need to store or process card numbers?** No. The checkout component collects and processes card numbers, expiry dates, and security codes. They never pass through the merchant's system. YeahPay takes responsibility for the associated PCI DSS compliance.
 
-## Payment and binding scenarios
+**Are there any restrictions on embedding checkout?** Load the checkout script directly from the YeahPay domain. Your page must use HTTPS, and its domain must be registered and approved in the merchant dashboard. Checkout rejects requests from unregistered domains.
 
-`paymentInitiator` and `consentToken` belong inside `payment_consent`.
+**Can buyers save more than one card?** Yes. Each buyer can save up to 20 cards. When that limit is exceeded, the least recently used card is removed. Expired cards remain visible but cannot be selected.
 
-| Scenario | Amount | Customer and consent fields | When payment starts |
-| --- | --- | --- | --- |
-| Ordinary new-card payment | Positive | Optional `customerId`, no `payment_consent` | Buyer submits in the SDK |
-| Saved-card selection in the component | Positive | `customerId`, no `payment_consent` | Buyer selects a card and submits |
-| Pay and bind a card | Positive | `customerId` + `CIT`, no `consentToken` | Buyer submits a new card |
-| Bind without a charge | Zero | `customerId` + `CIT`, no `consentToken` or `checkout.buttonType` | Buyer submits and verifies a new card |
-| Initial MIT authorization and payment | Positive | `customerId` + `MIT`, no `consentToken` | Buyer submits a new card |
-| Existing-Consent direct charge | Positive | `customerId` + `CIT/MIT` matching the original binding + active `consentToken` | During `createIntent` |
-
-Zero-amount MIT requests are rejected. Only `final_auth` is supported; pre-authorization and subsequent capture are unavailable. `SUBSCRIBE` is a button label and does not create an automatic recurring charge schedule.
-
-Send amounts as JSON integers in the smallest currency unit: SGD 10.00 is `1000`. `"1000"`, `1000.0`, and `1e3` are rejected. The product total does not determine the amount charged.
-
-## Credential boundaries
-
-| Value | Storage and use |
-| --- | --- |
-| `apiKey` | Kept only on the merchant server for request signing |
-| `paymentIntentToken` | Browser Session credential for the current PI; pass to the SDK without logging it or sending it to analytics |
-| `consentToken` | Binding reference kept on the merchant server for subsequent charges; never expose it to the browser |
-
-An initial binding reference may become ready after payment succeeds. If a query has no `consentToken` yet, query the same PI later instead of binding again. The SDK's `savedCardId` is a selection reference for the current Session and cannot replace a cross-order `consentToken`.
-
-## States, retries, and notifications
-
-| `data.status` | Merchant action |
-| --- | --- |
-| `REQUIRES_PAYMENT_METHOD` | Waiting for buyer submission, or the previous attempt failed or closed; inspect the latest attempt before proceeding |
-| `REQUIRES_CUSTOMER_ACTION` | Let the SDK complete authentication |
-| `PENDING` | Query the original PI without creating another charge |
-| `SUCCEEDED` | Positive-amount payment completed, or zero-amount card verification completed |
-
-`code=0` means the request was processed. Neither HTTP 200 nor the frontend `ended` event proves payment succeeded. Actions appear in `latest_payment_attempt.nextAction`. Merchant queries do not execute 3DS Continue; the SDK handles authentication.
-
-Reuse the original `merchantId`, `requestId`, and `merchantOrderId` for network retries. Replaying the same `requestId` returns the original PI without applying new parameters or charging again. It does not replace the original Token or extend its validity. A direct-charge `292009`, `500`, or timeout can occur after creation or charging; query the original order first.
-
-Success notifications use `eventType=PAYMENT_SUCCEEDED`; deduplicate by `eventId`. After verification and successful processing, respond with HTTP 200 and plain-text `success`. Automatic redelivery is not guaranteed, and failure or refund events are not sent, so retain active querying. Notification verification uses the full merchant notification URL as its first signing line, unlike the path used for outgoing API requests.
-
-<CardGroup cols={2}>
-  <Card title="Embedded SDK Integration" icon="code" href="/en/embedded-checkout-sdk">
-    Initialization, events, lifecycle, and HTML, Vue, and React examples.
-  </Card>
-  <Card title="Create PaymentIntent" icon="book-open" href="/en/api-reference/payment-intents/create-paymentintent">
-    Creation fields, conditional requirements, and idempotency rules.
-  </Card>
-  <Card title="Query payment status" icon="magnifying-glass" href="/en/api-reference/payment-intents/query-paymentintent">
-    Confirm results by PaymentIntent ID or merchant order ID.
-  </Card>
-  <Card title="Test a signed request" icon="terminal" href="/en/api-tester?operationId=createIntent">
-    Select Sandbox or Production to generate signatures and cURL.
-  </Card>
-</CardGroup>
+**Which payment methods are currently supported?** This release supports card payments only, including Visa, Mastercard, and Amex, subject to your merchant agreement. Wallets and local payment methods are currently unavailable.

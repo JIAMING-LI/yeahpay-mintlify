@@ -1,16 +1,19 @@
 ---
 title: "Get Started"
 description: "Learn the YeahPay API environments, authentication parameters, and integration flow"
-zh-CN_link: "/"
+zh-CN_link: "/quickstart"
 en_link: "/en"
 zh-Hant_link: "/zh-hk"
 ---
 
-YeahPay provides payment, query, refund, and checkout APIs over HTTPS with JSON payloads. Before you start, request an `appId` and `apiKey` from YeahPay.
+YeahPay provides payment, query, refund, and checkout APIs over HTTPS with JSON payloads.
 
 ## Environment URLs
 
-API domain: `https://open-api.yeahpay.net`.
+| Environment | API domain |
+| --- | --- |
+| Sandbox | `https://sandbox-api.yeahpay.net` |
+| Production | `https://open-api.yeahpay.net` |
 
 Use Sandbox for integration and Production for live transactions, with the matching application credentials. Select the environment on each API page and use its complete request path or generated cURL.
 
@@ -20,29 +23,13 @@ Use Sandbox for integration and Production for live transactions, with the match
 
 ## Common request headers
 
-All API requests use `POST` and `application/json`.
-
-| Header | Required | Example | Description |
-| --- | --- | --- | --- |
-| `appId` | Yes | `1000122333` | Application ID assigned by YeahPay |
-| `version` | Yes | `1.0` | Common parameter version. Use `1.0` |
-| `timestamp` | Yes | `1694082355494` | 13-digit Unix timestamp in milliseconds |
-| `nonce` | Yes | `FGHUdssdfs5sEDF` | A unique random string for each request |
-| `algorithm` | No | `SHA-512` | Signature algorithm |
-| `signature` | Yes | `base64...` | Standard Base64 encoding of the SHA-512 digest |
-| `Accept-Language` | No | `en` | Response language |
-| `Accept-Timezone` | No | `Asia/Singapore` | Response timezone |
-| `Content-Type` | Yes | `application/json` | Request body format |
-
-<Note>
-  The `apiKey` is only used to calculate the signature. Never send it in a header or request body.
-</Note>
+See [Request Authentication](/en/api-authentication) for application credentials, common headers, and signing rules.
 
 ## Integration flow
 
 <Steps>
-  <Step title="Request sandbox credentials">
-    Get an `appId` and `apiKey` for the sandbox environment. Store them securely in your server-side configuration.
+  <Step title="Sign in to the sandbox dashboard and create credentials">
+    Sign in to the [sandbox merchant dashboard](https://sandbox.yeahpay.net/login) on a computer. Create an `appId` and `apiKey` there, then store them securely in your server-side configuration.
   </Step>
   <Step title="Generate the signature">
     Serialize the request body once. Use the same raw JSON string to calculate the signature and send the request. See [Signature rules and examples](/en/signature).
@@ -51,7 +38,7 @@ All API requests use `POST` and `application/json`.
     Verify payments, queries, reversal transactions, and asynchronous notifications. After processing a payment or refund notification successfully, return `success` as the response body.
   </Step>
   <Step title="Switch to production">
-    Keep the API domain `https://open-api.yeahpay.net`, select the production path documented for the operation, and use production credentials. Do not reuse sandbox credentials.
+    Select Production on the API page. Use the full request URL on `https://open-api.yeahpay.net` with your production credentials from the [production merchant dashboard](https://payment.yeahpay.net/merchant/system/#/).
   </Step>
 </Steps>
 
@@ -59,7 +46,7 @@ All API requests use `POST` and `application/json`.
   <Card title="Signature rules and examples" icon="key" href="/en/signature">
     Review the signing text, URL rules, and JavaScript and Java examples.
   </Card>
-  <Card title="API reference" icon="code" href="/en/api-reference/unified-checkout/get-unified-checkout-url">
-    Review request fields, payloads, and response schemas.
+  <Card title="API reference" icon="code" href="/en/api-authentication">
+    Start with request authentication, then review endpoint request and response fields.
   </Card>
 </CardGroup>

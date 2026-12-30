@@ -1,51 +1,42 @@
 ---
 title: "Unified Checkout"
-description: "Integrate YeahPay-hosted Checkout in mobile browsers, in-app WebViews, or desktop websites"
+description: "Offer multiple payment methods on a YeahPay hosted checkout page"
 zh-CN_link: "/unified-checkout"
 en_link: "/en/unified-checkout"
 zh-Hant_link: "/zh-hk/unified-checkout"
 ---
 
-Unified Checkout works in mobile browsers, in-app WebViews, and desktop websites. Your server creates a Checkout and receives `data.checkoutUrl`, then sends the customer to the YeahPay-hosted page to complete payment.
+## Product overview
 
-## Environments and signing
+Unified Checkout is a hosted checkout service for merchants worldwide. With one integration, merchants can accept major global payment methods such as credit cards, local wallets, and bank transfers. Buyers are redirected to the hosted page to pay. YeahPay collects and processes sensitive payment information, reducing merchants' PCI DSS compliance costs.
 
-API domain: `https://open-api.yeahpay.net`. Select Sandbox or Production on the [Unified Checkout API page](/en/api-reference/unified-checkout/get-unified-checkout-url), and use its complete request path and matching credentials.
+## Key features and benefits
 
-Generate the request with the [signed request tester](/en/api-tester?operationId=getRedirectUrl). See the [signing rules](/en/signature) for how the selected request path determines the signing URL.
-
-The code defaults for Checkout Session and short-link validity are both 24 hours and can be overridden by environment configuration. Actual URL validity depends on the deployed Session and short-link settings. An expired URL does not prove payment failed.
+- **Multiple payment methods through one integration**. Accept credit cards (Visa, Mastercard, and Amex), WeChat Pay, Alipay, bank transfers, and other major global payment methods through one set of APIs.
+- **Responsive checkout**. The page detects desktop and mobile access and adapts to the screen size.
+- **Multiple languages**. Buyers can switch between Simplified Chinese, Traditional Chinese, English, and Japanese on the checkout page.
+- **Intelligent payment routing**. Payment methods are ranked dynamically using merchant settings, region, and historical success rates to improve conversion.
+- **Lower PCI DSS compliance costs**. Sensitive data such as card numbers and CVVs is processed on the checkout page and never passes through the merchant's system.
+- **Built-in security and risk controls**. End-to-end HTTPS, replay protection, and a reviewed domain allowlist help block unauthorized sources and fraudulent transactions.
+- **High availability**. System availability of at least 99.95% and peak capacity of at least 1,000 TPS keep payments stable during major promotions.
 
 ## Integration flow
 
-<Steps>
-  <Step title="Create the order on your server">
-    Generate a `merchantOrderId` that is unique within the current merchant (up to 64 characters) and prepare the amount (an integer in the smallest currency unit), currency, product type, consumer information, frontend return URL in `callbackUrl`, and payment notification URL in `notificationUrl`. For physical goods, you can also provide `shippingInfo` and `billingInfo`.
-  </Step>
-  <Step title="Get the Unified Checkout URL">
-    Sign and call [`POST /openapi/v2/getRedirectUrl`](/en/api-reference/unified-checkout/get-unified-checkout-url) from your server. Set `checkoutMode=PRE_AUTH` for a pre-authorization, or `checkoutMode=CONSENT_INITIAL` for the initial payment of a Subscription Payment.
-  </Step>
-  <Step title="Open Checkout">
-    Read the hosted page URL from `data.checkoutUrl` and save `data.paymentIntentId`. On mobile, redirect the current page. On desktop websites, you can open it in a new window or tab while retaining the merchant page.
-  </Step>
-  <Step title="Confirm the payment result">
-    Verify the payment notification signature and process notifications idempotently. If a notification is delayed, call the [PaymentIntent query API](/en/api-reference/payment-intents/query-paymentintent) with the original `paymentIntentId` or `merchantOrderId` to confirm the result.
-  </Step>
-</Steps>
+1. **Onboard and configure your account**. Complete merchant onboarding, obtain your `merchantId` and `apiKey`, and submit the domain that will redirect buyers to checkout for allowlist approval.
+2. **Request a checkout URL**. Sign and send the order details, including the amount, currency, product information, and callback URL. The API returns a unique checkout URL and a payment intent ID.
+3. **Redirect the buyer to checkout**. Send the buyer to the checkout URL. The page detects the browsing environment and displays the corresponding product details and available payment methods.
+4. **The buyer pays**. The buyer chooses a payment method and submits the payment. Checkout and the payment provider handle verification and collection.
+5. **Receive the payment result**. YeahPay sends a signed callback with the result (success, failure, or cancellation). Update your order status using this notification.
+6. **Redirect the buyer to the result page**. Checkout sends the buyer to your configured results page. If you have not configured one, checkout displays its built-in results page.
 
-<CardGroup cols={2}>
-  <Card title="Unified Checkout API" icon="book-open" href="/en/api-reference/unified-checkout/get-unified-checkout-url">
-    Review the complete request fields, conditional requirements, and the response schema.
-  </Card>
-  <Card title="Test a signed request" icon="terminal" href="/en/api-tester?operationId=getRedirectUrl">
-    Generate signed request headers and cURL from the operation example.
-  </Card>
-</CardGroup>
+## Frequently asked questions
 
-<Note>
-  Call the API from your server. Keep the `apiKey` on the server for signature generation and never expose it to a browser or mobile app.
-</Note>
+**How long is a checkout URL valid?** The default is 24 hours and merchants can configure it. When it expires, call the API again for a new checkout URL.
 
-<Warning>
-  `callbackUrl` only returns the customer to your frontend after the payment flow. Do not treat that redirect as proof of payment. Determine the final order status from a verified payment notification or payment query response.
-</Warning>
+**Can a buyer retry after a payment fails?** Yes. The buyer can retry with the same payment method or switch to another one. There is no retry limit before the order expires after two hours.
+
+**Do merchants need to store or process card numbers?** No. Checkout collects and processes sensitive information such as card numbers and CVVs. It never passes through the merchant's system. YeahPay takes responsibility for the associated PCI DSS compliance.
+
+**Are there any restrictions on redirecting to checkout?** The domain that redirects buyers to checkout must be reviewed and allowlisted in advance. Checkout blocks unapproved or invalid sources and requests with a missing Referer header.
+
+**Which regions and payment methods are supported?** Unified Checkout currently supports merchants in Hong Kong and Singapore, with card payments (Visa, Mastercard, and Amex), WeChat Pay, and Alipay. Octopus is also available on mobile in Hong Kong. More options will be added over time.

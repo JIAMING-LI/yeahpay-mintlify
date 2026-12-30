@@ -25,25 +25,40 @@ const signingUrlFor = new Function("endpointFor", `return ${between("  const sig
 const toBase64 = new Function(`return ${between("  const toBase64 = ", jsx.includes("  const endpointFor = ") ? "  const endpointFor" : "  const signingUrlFor")}`)();
 const signer = new Function("context", `const { appId, appKey, rawBody, text, environment, selectedOperationId, operationForId, environmentsFor, signingUrlFor, endpointFor, createNonce, toBase64, setError, setGenerating, setResult } = context; return (${between("  const generateSignature = ", "  const selectedOperation = ")})();`);
 const checkoutIds = new Set(["getRedirectUrl", "createIntent", "queryIntentStatus"]);
-const domain = "https://open-api.yeahpay.net";
+const productionDomain = "https://open-api.yeahpay.net";
+const sandboxDomain = "https://sandbox-api.yeahpay.net";
 const expected = (operation, environment) => {
-  const prefix = environment === "sandbox" ? "/acceptance/sandbox" : checkoutIds.has(operation.operationId) ? "/gwp/checkout" : "/acceptance/acceptance-open-api";
-  const signingPrefix = environment === "sandbox" ? "/sandbox" : checkoutIds.has(operation.operationId) ? "/checkout" : "/acceptance-open-api";
-  return { endpoint: `${domain}${prefix}${operation.path}`, signUrl: `${signingPrefix}${operation.path}` };
+  const isCheckout = checkoutIds.has(operation.operationId);
+  if (environment === "sandbox") {
+    const signingPrefix = isCheckout ? "/sandbox/checkout" : "/sandbox";
+    const signUrl = `${signingPrefix}${operation.path}`;
+    return { endpoint: `${sandboxDomain}/acceptance${signUrl}`, signUrl };
+  }
+  const gateway = isCheckout ? "/gwp" : "/acceptance";
+  const signingPrefix = isCheckout ? "/checkout" : "/acceptance-open-api";
+  const signUrl = `${signingPrefix}${operation.path}`;
+  return { endpoint: `${productionDomain}${gateway}${signUrl}`, signUrl };
 };
 const sourceOperations = Object.entries(spec.paths).flatMap(([path, item]) => Object.entries(item)
   .filter(([, operation]) => operation?.operationId)
   .map(([method, operation]) => ({ path, method: method.toUpperCase(), ...operation })));
-assert.equal(sourceOperations.length, operations.length);
-assert.equal(operations.length, 26, "Keep all existing operations except the six removed QR endpoints");
+const sourceOperationsById = new Map(sourceOperations.map(operation => [operation.operationId, operation]));
+assert.ok(sourceOperations.length > 0, "OpenAPI must define merchant operations");
+assert.equal(sourceOperationsById.size, sourceOperations.length, "OpenAPI operation IDs must be unique");
+assert.deepEqual(
+  operations.map(operation => operation.operationId).sort(),
+  [...sourceOperationsById.keys()].sort(),
+  "Playground operation IDs must match OpenAPI",
+);
 assert.ok(!sourceOperations.some(operation => operation.path.startsWith("/order/")));
 assert.ok(sourceOperations.some(operation => operation.operationId === "reversalOperation"));
 assert.ok(!sourceOperations.some(operation => ["createRefund", "listRefunds"].includes(operation.operationId)));
 const production = {};
 let signedCases = 0;
 for (const operation of operations) {
-  const source = sourceOperations.find(item => item.operationId === operation.operationId);
-  assert.equal(source.path, operation.path);
+  const source = sourceOperationsById.get(operation.operationId);
+  assert.equal(operation.method, source.method, `${operation.operationId}: method must match OpenAPI`);
+  assert.equal(operation.path, source.path, `${operation.operationId}: path must match OpenAPI`);
   const available = environmentsFor(operation);
   if (publicMode) {
     assert.deepEqual(Object.keys(available).sort(), ["production", "sandbox"]);
@@ -80,7 +95,11 @@ for (const operation of operations) {
 if (publicMode) {
   assert.ok(!jsx.includes("https://t-acquire-business.lepass.cn"));
   assert.match(jsx, /\[environment, setEnvironment\] = useState\("sandbox"\)/);
-  assert.equal(signingUrlFor(`${domain}/gwp/checkout/`, "/openapi/v2/createIntent"), "/checkout/openapi/v2/createIntent");
+  assert.equal(signingUrlFor(`${productionDomain}/gwp/checkout/`, "/openapi/v2/createIntent"), "/checkout/openapi/v2/createIntent");
+  assert.equal(
+    signingUrlFor(`${sandboxDomain}/acceptance/sandbox/checkout/`, "/openapi/v2/createIntent"),
+    "/sandbox/checkout/openapi/v2/createIntent",
+  );
   // Execute each published JavaScript signing example with a local fetch stub.
   for (const page of ["signature.mdx", "en/signature.mdx", "zh-hk/signature.mdx"]) {
     const markdown = await readFile(new URL(page, root), "utf8");
@@ -97,7 +116,7 @@ if (publicMode) {
     };
     await new Function("createHash", "randomUUID", "process", "fetch", "console", `return (async () => {${body}\n})();`)(
       createHash, randomUUID, { env: { YEAHPAY_APP_ID: appId, YEAHPAY_API_KEY: apiKey } }, fetch, { log: () => {} });
-    assert.equal(captured.url, `${domain}/acceptance/sandbox/consent-payment/customers/query`, page);
+    assert.equal(captured.url, `${sandboxDomain}/acceptance/sandbox/consent-payment/customers/query`, page);
     const { headers } = captured.request;
     const signText = ["/sandbox/consent-payment/customers/query", appId, headers.timestamp, headers.version, headers.nonce, captured.request.body, apiKey].join("\n");
     assert.equal(headers.signature, createHash("sha512").update(signText, "utf8").digest("base64"), page);

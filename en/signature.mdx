@@ -38,7 +38,7 @@ Use the actual request path without the protocol, hostname, query string, or tra
 
 ```text
 Sandbox request:
-https://open-api.yeahpay.net/acceptance/sandbox/consent-payment/customers/query
+https://sandbox-api.yeahpay.net/acceptance/sandbox/consent-payment/customers/query
 
 Signing URL:
 /sandbox/consent-payment/customers/query
@@ -50,7 +50,7 @@ Signing URL:
 /checkout/openapi/v2/createIntent
 ```
 
-Remove the leading gateway segment `/acceptance` or `/gwp` once and retain the rest. For sandbox PaymentIntent requests, `/acceptance/sandbox/openapi/v2/createIntent` becomes `/sandbox/openapi/v2/createIntent`. Select the environment in the [signed request tester](/en/api-tester) to obtain the matching path.
+Remove the leading gateway segment `/acceptance` or `/gwp` once and retain the rest. For sandbox PaymentIntent requests, `/acceptance/sandbox/checkout/openapi/v2/createIntent` becomes `/sandbox/checkout/openapi/v2/createIntent`. Select the environment in the [signed request tester](/en/api-tester) to obtain the matching path.
 
 ## Generate and send a request
 
@@ -77,7 +77,7 @@ Remove the leading gateway segment `/acceptance` or `/gwp` once and retain the r
     import { createHash, randomUUID } from "node:crypto";
 
     const baseUrl =
-      "https://open-api.yeahpay.net";
+      "https://sandbox-api.yeahpay.net";
     const path = "/acceptance/sandbox/consent-payment/customers/query";
     const appId = process.env.YEAHPAY_APP_ID;
     const apiKey = process.env.YEAHPAY_API_KEY;
@@ -148,7 +148,7 @@ Remove the leading gateway segment `/acceptance` or `/gwp` once and retain the r
     import java.util.UUID;
 
     String baseUrl =
-        "https://open-api.yeahpay.net";
+        "https://sandbox-api.yeahpay.net";
     String path = "/acceptance/sandbox/consent-payment/customers/query";
     String appId = System.getenv("YEAHPAY_APP_ID");
     String apiKey = System.getenv("YEAHPAY_API_KEY");

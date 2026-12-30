@@ -1,68 +1,43 @@
 ---
-title: "Payment Links"
-description: "Create shareable payment links, manage products, and receive successful payment notifications"
+title: "Payment Link"
+description: "Collect payment by link or QR code for chat sales, phone bookings, and events"
 zh-CN_link: "/payment-link"
 en_link: "/en/payment-link"
 zh-Hant_link: "/zh-hk/payment-link"
 ---
 
-Payment Links support fixed amounts and product-based orders. Create a link and share its returned `paymentUrl` with buyers.
+## Product overview
 
-## Before you integrate
+Payment Link is a no-code way to collect payments with YeahPay. In a few steps on the desktop merchant dashboard or mobile app, create a payment link or QR code to share by chat, email, text, social media, or in person. Buyers can open the link and pay immediately. The dashboard and app sync in real time and use the same field rules. Payment Link supports multiple currencies, custom branding, and real-time notifications for successful payments. It suits use cases such as social commerce, in-person sales, phone bookings, and membership fees.
 
-- Ask the platform to enable Payment Links; requests return `210004` when the feature is not enabled.
-- Register your merchant server's outbound IP addresses in the allowlist. Unauthorized requests may be rejected at the gateway.
-- Use your merchant `appId` and API key with the API domain in [Get Started](/en) and the [SHA-512 signing rules](/en/signature). Every request body must include a `merchantId` matching the merchant bound to the application.
+## Key features and benefits
 
-Request amounts are in cents and time fields use **Unix timestamps in seconds**. The signing header `timestamp` uses milliseconds. Business success code is `0`.
+- **No-code setup**. Merchants of any size can create payment links in a few steps from the desktop dashboard or mobile app.
+- **Desktop and mobile management**. Both platforms use the same fields and rules, so you can create and manage links from either one.
+- **Flexible sharing**. Copy a link, generate a QR code, or send it by email for use cases such as social commerce and in-person sales.
+- **Custom branding**. Set your logo and brand color. Checkout and payment link pages apply them automatically to help build buyer trust.
+- **Multiple currencies**. Collect payments in currencies such as HKD, SGD, and USD based on the currencies enabled for your merchant account.
+- **Configurable links**. Set a fixed amount or build a multi-product order, collect addresses, phone numbers, or buyer notes, and customize the greeting.
+- **Real-time notifications**. After each successful payment, YeahPay automatically notifies the configured merchant email addresses. You can configure more than one.
+- **Security and controls**. Set link expiry and use limits. Editable fields depend on the link status to help prevent duplicate collections or misuse.
 
-## Integration flow
+## Getting started
 
-<Steps>
-  <Step title="Prepare products, if needed">
-    Fixed-amount links do not require products. For product-based links, [upload an image](/en/api-reference/payment-links/upload-payment-link-product-image), then use its `fileId` to [create a product](/en/api-reference/payment-links/create-payment-link-product). Upload uses Base64 JSON rather than multipart.
-  </Step>
-  <Step title="Create a payment link">
-    Call [Create Payment Link](/en/api-reference/payment-links/create-payment-link) with `FIXED_AMOUNT` or `PRODUCT`. Always supply a unique `merchantLinkNo` where possible and save the returned `linkId`. Likewise, provide `merchantProductNo` when creating products.
-  </Step>
-  <Step title="Confirm activation before sharing">
-    Use [link details](/en/api-reference/payment-links/get-payment-link-details) to confirm `ACTIVE` before sharing `paymentUrl`. Omitting `effectiveTime` defaults to activation about one minute later; payment is unavailable while `PENDING`.
-  </Step>
-  <Step title="Confirm payment results">
-    Verify payment notification signatures before processing orders and retain the ability to query successful payment records through link details.
-  </Step>
-</Steps>
+1. **Enable Payment Link**. Contact your account manager to enable the feature. Once enabled, it appears in the desktop dashboard and mobile app.
+2. **Create a payment link**. Enter the basic details and set a fixed amount or add multiple products. Configure buyer information collection, use limits, and link expiry as needed, then generate the link.
+3. **Share the link with buyers**. Copy the link, generate a QR code, or use the built-in email template. Share it by chat, social media, text, or in person.
+4. **The buyer pays**. The buyer opens the link, chooses a payment method on the desktop- or mobile-friendly payment page, and pays.
+5. **Receive a payment notification**. If notifications are enabled, YeahPay automatically sends a notice to the configured merchant email addresses after each successful payment.
+6. **View and manage orders**. Use the payment link list or detail view in the desktop dashboard or mobile app to review transactions, edit links, or disable them, depending on their status.
 
-## Deduplication and updates
+## Frequently asked questions
 
-| Operation | Contract |
-| --- | --- |
-| Create a link | `requestId` is for tracing. Creation deduplication uses merchant-unique `merchantLinkNo`; duplicates return `290053`. |
-| Create a product | Creation deduplication uses merchant-unique `merchantProductNo`; duplicates return `290054`. |
-| Update fields | Use `operation=UPDATE_FIELDS` without `status`. |
-| Change status | Use `operation=CHANGE_STATUS` with identifiers, the request ID, and the target `status` only. |
+**What if I cannot find Payment Link in my account?** The YeahPay operations team controls access. Contact your account manager to request activation.
 
-Without merchant-side numbers, retrying after a timeout may create duplicates. An `ACTIVE` link's amount cannot be changed; create another link and disable the original. Links cannot be deleted; products support `DELETED`. Product changes do not alter snapshots in existing links.
+**Can I share one payment link with multiple buyers?** Yes. If you set a use limit, the link automatically closes and shows as completed once that limit is reached. With no use limit, buyers can use it as often as needed before it expires.
 
-## Successful payment notifications
+**Why can't I delete a payment link?** Disable the link to stop accepting payments. Disabled links remain in the list so you can review historical records.
 
-Only successful payments for API-created links (`source=API`) trigger `payment_link.paid`. Failures and refunds do not. The link's `notifyUrl` takes priority over the merchant default callback; neither configured means no notification.
+**Can I use the same links on desktop and mobile?** Yes. The dashboard and app sync in real time. Links you create or edit on either platform appear immediately on the other.
 
-Notification headers include `appid`, `timestamp`, `version`, `nonce`, `algorithm`, and `signature`. Verify the exact received body and header values. The first signing line is the configured **complete callback URL**, including scheme, domain, path, and query string.
-
-```text
-signText = callbackUrl + LF + appid + LF + timestamp + LF
-         + version + LF + nonce + LF + rawBody + LF + apiKey
-signature = Base64(SHA-512(UTF-8(signText)))
-```
-
-Return plain-text `success` after verification and business processing. Other responses trigger retries, so deduplicate processing by payment order. Notification `thirdOrderId` identifies a payment business order; getting link details still requires the `linkId` or `merchantLinkNo` saved during creation.
-
-<CardGroup cols={2}>
-  <Card title="Payment Link APIs" icon="book-open" href="/en/api-reference/payment-links/create-payment-link">
-    Create, list, inspect, and modify payment links.
-  </Card>
-  <Card title="Signed request tester" icon="terminal" href="/en/api-tester?operationId=createPaymentLink">
-    Generate merchant-scoped JSON requests, signatures, and cURL.
-  </Card>
-</CardGroup>
+**What if an email notification fails to send?** Wait 60 seconds and try again, or check the recipient's spam folder. If the problem persists, share the link or QR code directly or contact technical support.

@@ -3,11 +3,11 @@
   "info": {
     "title": "YeahPay API（SG 交易）",
     "version": "2.1",
-    "description": "根據《YeahPay API 介面文件（SG_交易）2.1》整理。請求簽名使用 SHA-512：按 URL、appId、timestamp、version、nonce、原始請求體、API key 的順序，以換行符（ASCII 0x0A）連接後計算摘要。API key 僅參與簽名，不作為請求頭傳輸。"
+    "description": "根據《YeahPay API 介面文件（SG_交易）2.1》整理。請求簽名使用 SHA-512：按 URL、appId、timestamp、version、nonce、原始請求體、API key 的順序，以換行符（ASCII 0x0A）連接後計算摘要。API key 僅參與簽名，不作為請求頭傳輸。\n\n收銀台介面（getRedirectUrl、createIntent、queryIntentStatus）的沙盒請求前綴為 `/acceptance/sandbox/checkout`。其他商戶 API 使用 `/acceptance/sandbox`。"
   },
   "servers": [
     {
-      "url": "https://open-api.yeahpay.net/acceptance/sandbox",
+      "url": "https://sandbox-api.yeahpay.net/acceptance/sandbox",
       "description": "沙盒環境",
       "x-environment": "sandbox"
     },
@@ -59,7 +59,7 @@
         "description": "建立支付意圖並返回統一收銀台地址。",
         "operationId": "getRedirectUrl",
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=getRedirectUrl\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=getRedirectUrl\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E7%BB%9F%E4%B8%80%E6%94%B6%E9%93%B6%E5%8F%B0/%E8%8E%B7%E5%8F%96%E7%BB%9F%E4%B8%80%E6%94%B6%E9%93%B6%E5%8F%B0%E5%9C%B0%E5%9D%80",
             "en_link": "/en/api-reference/unified-checkout/get-unified-checkout-url",
@@ -77,13 +77,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -125,7 +119,7 @@
         },
         "servers": [
           {
-            "url": "https://open-api.yeahpay.net/acceptance/sandbox",
+            "url": "https://sandbox-api.yeahpay.net/acceptance/sandbox/checkout",
             "description": "沙盒環境",
             "x-environment": "sandbox"
           },
@@ -147,7 +141,7 @@
         "operationId": "createIntent",
         "servers": [
           {
-            "url": "https://open-api.yeahpay.net/acceptance/sandbox",
+            "url": "https://sandbox-api.yeahpay.net/acceptance/sandbox/checkout",
             "description": "沙盒環境",
             "x-environment": "sandbox"
           },
@@ -168,13 +162,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -356,7 +344,7 @@
           }
         },
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=createIntent\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=createIntent\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E6%94%AF%E4%BB%98%E6%84%8F%E5%9B%BE/%E5%88%9B%E5%BB%BA%E6%94%AF%E4%BB%98%E6%84%8F%E5%9B%BE",
             "en_link": "/en/api-reference/payment-intents/create-paymentintent",
@@ -375,7 +363,7 @@
         "operationId": "queryIntentStatus",
         "servers": [
           {
-            "url": "https://open-api.yeahpay.net/acceptance/sandbox",
+            "url": "https://sandbox-api.yeahpay.net/acceptance/sandbox/checkout",
             "description": "沙盒環境",
             "x-environment": "sandbox"
           },
@@ -396,13 +384,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -500,7 +482,7 @@
           }
         },
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=queryIntentStatus\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=queryIntentStatus\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E6%94%AF%E4%BB%98%E6%84%8F%E5%9B%BE/%E6%9F%A5%E8%AF%A2%E6%94%AF%E4%BB%98%E6%84%8F%E5%9B%BE",
             "en_link": "/en/api-reference/payment-intents/query-paymentintent",
@@ -528,13 +510,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -578,7 +554,7 @@
           }
         },
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=createConsentCustomer\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=createConsentCustomer\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E8%AE%A2%E9%98%85%E6%94%AF%E4%BB%98/%E5%88%9B%E5%BB%BA%E5%AE%A2%E6%88%B7",
             "en_link": "/en/api-reference/subscription-payments/create-customer",
@@ -606,13 +582,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -653,7 +623,7 @@
           }
         },
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=updateConsentCustomer\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=updateConsentCustomer\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E8%AE%A2%E9%98%85%E6%94%AF%E4%BB%98/%E6%9B%B4%E6%96%B0%E5%AE%A2%E6%88%B7",
             "en_link": "/en/api-reference/subscription-payments/update-customer",
@@ -681,13 +651,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -728,7 +692,7 @@
           }
         },
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=queryConsentCustomer\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=queryConsentCustomer\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E8%AE%A2%E9%98%85%E6%94%AF%E4%BB%98/%E6%9F%A5%E8%AF%A2%E5%AE%A2%E6%88%B7",
             "en_link": "/en/api-reference/subscription-payments/query-customer",
@@ -756,13 +720,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -803,7 +761,7 @@
           }
         },
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=queryCustomerConsents\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=queryCustomerConsents\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E8%AE%A2%E9%98%85%E6%94%AF%E4%BB%98/%E6%9F%A5%E8%AF%A2%E5%AE%A2%E6%88%B7%E6%8E%88%E6%9D%83",
             "en_link": "/en/api-reference/subscription-payments/query-customer-consents",
@@ -831,13 +789,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -878,7 +830,7 @@
           }
         },
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=queryConsent\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=queryConsent\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E8%AE%A2%E9%98%85%E6%94%AF%E4%BB%98/%E6%9F%A5%E8%AF%A2%E6%8E%88%E6%9D%83",
             "en_link": "/en/api-reference/subscription-payments/query-consent",
@@ -906,13 +858,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -953,7 +899,7 @@
           }
         },
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=cancelConsent\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=cancelConsent\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E8%AE%A2%E9%98%85%E6%94%AF%E4%BB%98/%E5%8F%96%E6%B6%88%E6%8E%88%E6%9D%83",
             "en_link": "/en/api-reference/subscription-payments/cancel-consent",
@@ -981,13 +927,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -1028,7 +968,7 @@
           }
         },
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=activateConsent\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=activateConsent\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E8%AE%A2%E9%98%85%E6%94%AF%E4%BB%98/%E9%87%8D%E6%96%B0%E5%90%AF%E7%94%A8%E6%8E%88%E6%9D%83",
             "en_link": "/en/api-reference/subscription-payments/reactivate-consent",
@@ -1056,13 +996,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -1103,7 +1037,7 @@
           }
         },
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=listConsentCharges\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=listConsentCharges\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E8%AE%A2%E9%98%85%E6%94%AF%E4%BB%98/%E6%9F%A5%E8%AF%A2%E6%89%A3%E6%AC%BE%E5%88%97%E8%A1%A8",
             "en_link": "/en/api-reference/subscription-payments/list-charges",
@@ -1120,7 +1054,7 @@
         "summary": "統一撤銷或退款",
         "operationId": "reversalOperation",
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=reversalOperation\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=reversalOperation\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E6%92%A4%E9%94%80-%E9%80%80%E6%AC%BE/%E7%BB%9F%E4%B8%80%E6%92%A4%E9%94%80%E6%88%96%E9%80%80%E6%AC%BE",
             "en_link": "/en/api-reference/reversal-and-refund/unified-reversal-or-refund",
@@ -1138,13 +1072,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -1195,7 +1123,7 @@
         "description": "預授權完成介面（open-api服務）",
         "operationId": "preAuthCompleteOnline",
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=preAuthCompleteOnline\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=preAuthCompleteOnline\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E7%BA%BF%E4%B8%8A%E9%A2%84%E6%8E%88%E6%9D%83%E5%88%B7%E5%8D%A1%E4%BA%A4%E6%98%93/%E9%A2%84%E6%8E%88%E6%9D%83%E5%AE%8C%E6%88%90",
             "en_link": "/en/api-reference/online-pre-authorization-card-transactions/complete-pre-authorization",
@@ -1213,13 +1141,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -1270,7 +1192,7 @@
         "description": "預授權完成撤銷介面（open-api服務）",
         "operationId": "preAuthCompleteCancelOnline",
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=preAuthCompleteCancelOnline\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=preAuthCompleteCancelOnline\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E7%BA%BF%E4%B8%8A%E9%A2%84%E6%8E%88%E6%9D%83%E5%88%B7%E5%8D%A1%E4%BA%A4%E6%98%93/%E9%A2%84%E6%8E%88%E6%9D%83%E5%AE%8C%E6%88%90%E6%92%A4%E9%94%80",
             "en_link": "/en/api-reference/online-pre-authorization-card-transactions/cancel-pre-authorization-completion",
@@ -1288,13 +1210,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -1345,7 +1261,7 @@
         "description": "結算請款介面（open-api服務）",
         "operationId": "batchSettleOnline",
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=batchSettleOnline\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=batchSettleOnline\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E7%BA%BF%E4%B8%8A%E9%A2%84%E6%8E%88%E6%9D%83%E5%88%B7%E5%8D%A1%E4%BA%A4%E6%98%93/%E7%BB%93%E7%AE%97%E8%AF%B7%E6%AC%BE",
             "en_link": "/en/api-reference/online-pre-authorization-card-transactions/batch-settlement",
@@ -1363,13 +1279,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -1420,7 +1330,7 @@
         "description": "請款查詢介面（open-api服務）",
         "operationId": "settleQuery",
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=settleQuery\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=settleQuery\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E7%BA%BF%E4%B8%8A%E9%A2%84%E6%8E%88%E6%9D%83%E5%88%B7%E5%8D%A1%E4%BA%A4%E6%98%93/%E8%AF%B7%E6%AC%BE%E6%9F%A5%E8%AF%A2",
             "en_link": "/en/api-reference/online-pre-authorization-card-transactions/settlement-query",
@@ -1438,13 +1348,7 @@
             "$ref": "#/components/parameters/AlgorithmHeader"
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguageHeader"
@@ -1562,7 +1466,6 @@
                   "data": {
                     "linkId": "SAMPLE_LINK_ID",
                     "merchantLinkNo": "LINK-TIMESTAMP",
-                    "paymentUrl": "https://t-payment.yeahpay.net/checkout/paymentlink/#/?id=SAMPLE_LINK_ID",
                     "status": "PENDING",
                     "currency": "SGD",
                     "amount": 9900,
@@ -1580,7 +1483,7 @@
         "operationId": "createPaymentLink",
         "servers": [
           {
-            "url": "https://open-api.yeahpay.net/acceptance/sandbox",
+            "url": "https://sandbox-api.yeahpay.net/acceptance/sandbox",
             "description": "沙盒環境",
             "x-environment": "sandbox"
           },
@@ -1611,17 +1514,11 @@
             }
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           }
         ],
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=createPaymentLink\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=createPaymentLink\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5/%E5%88%9B%E5%BB%BA%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5",
             "en_link": "/en/api-reference/payment-links/create-payment-link",
@@ -1710,7 +1607,7 @@
         "operationId": "queryPaymentLinks",
         "servers": [
           {
-            "url": "https://open-api.yeahpay.net/acceptance/sandbox",
+            "url": "https://sandbox-api.yeahpay.net/acceptance/sandbox",
             "description": "沙盒環境",
             "x-environment": "sandbox"
           },
@@ -1741,17 +1638,11 @@
             }
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           }
         ],
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=queryPaymentLinks\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=queryPaymentLinks\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5/%E5%88%86%E9%A1%B5%E6%9F%A5%E8%AF%A2%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5",
             "en_link": "/en/api-reference/payment-links/list-payment-links",
@@ -1811,7 +1702,7 @@
         "operationId": "getPaymentLinkDetail",
         "servers": [
           {
-            "url": "https://open-api.yeahpay.net/acceptance/sandbox",
+            "url": "https://sandbox-api.yeahpay.net/acceptance/sandbox",
             "description": "沙盒環境",
             "x-environment": "sandbox"
           },
@@ -1842,17 +1733,11 @@
             }
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           }
         ],
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=getPaymentLinkDetail\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=getPaymentLinkDetail\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5/%E6%9F%A5%E8%AF%A2%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5%E8%AF%A6%E6%83%85",
             "en_link": "/en/api-reference/payment-links/get-payment-link-details",
@@ -1926,7 +1811,7 @@
         "operationId": "modifyPaymentLink",
         "servers": [
           {
-            "url": "https://open-api.yeahpay.net/acceptance/sandbox",
+            "url": "https://sandbox-api.yeahpay.net/acceptance/sandbox",
             "description": "沙盒環境",
             "x-environment": "sandbox"
           },
@@ -1957,17 +1842,11 @@
             }
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           }
         ],
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=modifyPaymentLink\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=modifyPaymentLink\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5/%E4%BF%AE%E6%94%B9%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5",
             "en_link": "/en/api-reference/payment-links/modify-payment-link",
@@ -2029,7 +1908,7 @@
         "operationId": "createPaymentLinkProduct",
         "servers": [
           {
-            "url": "https://open-api.yeahpay.net/acceptance/sandbox",
+            "url": "https://sandbox-api.yeahpay.net/acceptance/sandbox",
             "description": "沙盒環境",
             "x-environment": "sandbox"
           },
@@ -2060,17 +1939,11 @@
             }
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           }
         ],
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=createPaymentLinkProduct\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=createPaymentLinkProduct\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5/%E5%88%9B%E5%BB%BA%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5%E5%95%86%E5%93%81",
             "en_link": "/en/api-reference/payment-links/create-payment-link-product",
@@ -2148,7 +2021,7 @@
         "operationId": "queryPaymentLinkProducts",
         "servers": [
           {
-            "url": "https://open-api.yeahpay.net/acceptance/sandbox",
+            "url": "https://sandbox-api.yeahpay.net/acceptance/sandbox",
             "description": "沙盒環境",
             "x-environment": "sandbox"
           },
@@ -2179,17 +2052,11 @@
             }
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           }
         ],
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=queryPaymentLinkProducts\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=queryPaymentLinkProducts\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5/%E5%88%86%E9%A1%B5%E6%9F%A5%E8%AF%A2%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5%E5%95%86%E5%93%81",
             "en_link": "/en/api-reference/payment-links/list-payment-link-products",
@@ -2246,7 +2113,7 @@
         "operationId": "getPaymentLinkProductDetail",
         "servers": [
           {
-            "url": "https://open-api.yeahpay.net/acceptance/sandbox",
+            "url": "https://sandbox-api.yeahpay.net/acceptance/sandbox",
             "description": "沙盒環境",
             "x-environment": "sandbox"
           },
@@ -2277,17 +2144,11 @@
             }
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           }
         ],
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=getPaymentLinkProductDetail\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=getPaymentLinkProductDetail\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5/%E6%9F%A5%E8%AF%A2%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5%E5%95%86%E5%93%81%E8%AF%A6%E6%83%85",
             "en_link": "/en/api-reference/payment-links/get-payment-link-product-details",
@@ -2360,7 +2221,7 @@
         "operationId": "modifyPaymentLinkProduct",
         "servers": [
           {
-            "url": "https://open-api.yeahpay.net/acceptance/sandbox",
+            "url": "https://sandbox-api.yeahpay.net/acceptance/sandbox",
             "description": "沙盒環境",
             "x-environment": "sandbox"
           },
@@ -2391,17 +2252,11 @@
             }
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           }
         ],
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=modifyPaymentLinkProduct\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=modifyPaymentLinkProduct\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5/%E4%BF%AE%E6%94%B9%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5%E5%95%86%E5%93%81",
             "en_link": "/en/api-reference/payment-links/modify-payment-link-product",
@@ -2503,7 +2358,7 @@
         "operationId": "uploadPaymentLinkImage",
         "servers": [
           {
-            "url": "https://open-api.yeahpay.net/acceptance/sandbox",
+            "url": "https://sandbox-api.yeahpay.net/acceptance/sandbox",
             "description": "沙盒環境",
             "x-environment": "sandbox"
           },
@@ -2534,17 +2389,11 @@
             }
           },
           {
-            "$ref": "#/components/parameters/AppIdHeader"
-          },
-          {
             "$ref": "#/components/parameters/NonceHeader"
-          },
-          {
-            "$ref": "#/components/parameters/SignatureHeader"
           }
         ],
         "x-mint": {
-          "content": "<Card title=\"網上簽名測試\" href=\"/zh-hk/api-tester?operationId=uploadPaymentLinkImage\">使用此介面參數產生請求簽名和 cURL。</Card>",
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/zh-hk/api-authentication\">請求授權</a> · <a href=\"/zh-hk/api-tester?operationId=uploadPaymentLinkImage\">網上簽名測試</a></p>",
           "metadata": {
             "zh-CN_link": "/api-reference/%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5/%E4%B8%8A%E4%BC%A0%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5%E5%95%86%E5%93%81%E5%9B%BE%E7%89%87",
             "en_link": "/en/api-reference/payment-links/upload-payment-link-product-image",
@@ -3082,47 +2931,23 @@
         ],
         "allOf": [
           {
-            "anyOf": [
-              {
-                "required": [
-                  "customerId"
-                ]
-              },
-              {
-                "required": [
-                  "merchantCustomerId"
-                ]
+            "not": {
+              "properties": {
+                "customerId": false,
+                "merchantCustomerId": false
               }
-            ]
+            }
           },
           {
-            "anyOf": [
-              {
-                "required": [
-                  "firstName"
-                ]
-              },
-              {
-                "required": [
-                  "lastName"
-                ]
-              },
-              {
-                "required": [
-                  "email"
-                ]
-              },
-              {
-                "required": [
-                  "phone"
-                ]
-              },
-              {
-                "required": [
-                  "address"
-                ]
+            "not": {
+              "properties": {
+                "firstName": false,
+                "lastName": false,
+                "email": false,
+                "phone": false,
+                "address": false
               }
-            ]
+            }
           }
         ],
         "description": "除客戶定位字段外，至少提供一個非空更新字段。"
@@ -3784,9 +3609,9 @@
                   "3"
                 ],
                 "x-enum-descriptions": {
-                  "1": "失败",
+                  "1": "失敗",
                   "2": "成功",
-                  "3": "处理中"
+                  "3": "處理中"
                 }
               }
             },
@@ -5664,7 +5489,7 @@
           "expireTime": {
             "type": "integer",
             "format": "int64",
-            "description": "失效時間，秒級 Unix 時間戳，示例值須按實際業務替換。附件記錄測試環境存在 8 小時判定偏差，聯調時請設置為當前時間加 8 小時以上並核對狀態；生產按實際時刻處理"
+            "description": "連結失效時間，使用秒級 Unix 時間戳。"
           },
           "emailNotifyEnabled": {
             "type": "boolean",
@@ -6874,7 +6699,7 @@
     "文档标题为 2.1，但修订记录最新一项写作 2.0.1。",
     "生产环境地址由用户确认为 https://open-api.yeahpay.net/acceptance/acceptance-open-api/。",
     "公共参数表规定 version=1.0，而签名示例使用 2.0；本规范采用公共参数表。",
-    "商户 API 统一使用 open-api.yeahpay.net；沙箱入口前缀为 /acceptance/sandbox，接口后缀与生产一致。"
+    "商户 API 的沙箱入口为 https://sandbox-api.yeahpay.net/acceptance/sandbox，生产域名为 https://open-api.yeahpay.net。"
   ],
   "x-embedded-checkout-source": "embedded-checkout-merchant-api-v1.5.md",
   "x-payment-link-source": "payment-link-openapi-v2.yaml"

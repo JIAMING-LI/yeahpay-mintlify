@@ -39,7 +39,7 @@ signature = Base64(SHA-512(UTF-8(signText)))
 
 ```text
 沙盒請求地址：
-https://open-api.yeahpay.net/acceptance/sandbox/consent-payment/customers/query
+https://sandbox-api.yeahpay.net/acceptance/sandbox/consent-payment/customers/query
 
 簽名 URL：
 /sandbox/consent-payment/customers/query
@@ -51,7 +51,7 @@ https://open-api.yeahpay.net/gwp/checkout/openapi/v2/createIntent
 /checkout/openapi/v2/createIntent
 ```
 
-僅去掉開頭的網關段 `/acceptance` 或 `/gwp`，保留後續路徑。支付意圖沙盒請求 `/acceptance/sandbox/openapi/v2/createIntent` 對應簽名路徑 `/sandbox/openapi/v2/createIntent`。在[簽名測試工具](/zh-hk/api-tester)選擇環境即可取得對應路徑。
+僅去掉開頭的網關段 `/acceptance` 或 `/gwp`，保留後續路徑。支付意圖沙盒請求 `/acceptance/sandbox/checkout/openapi/v2/createIntent` 對應簽名路徑 `/sandbox/checkout/openapi/v2/createIntent`。在[簽名測試工具](/zh-hk/api-tester)選擇環境即可取得對應路徑。
 
 ## 產生步驟
 
@@ -78,7 +78,7 @@ https://open-api.yeahpay.net/gwp/checkout/openapi/v2/createIntent
     import { createHash, randomUUID } from "node:crypto";
 
     const baseUrl =
-      "https://open-api.yeahpay.net";
+      "https://sandbox-api.yeahpay.net";
     const path = "/acceptance/sandbox/consent-payment/customers/query";
     const appId = process.env.YEAHPAY_APP_ID;
     const apiKey = process.env.YEAHPAY_API_KEY;
@@ -148,7 +148,7 @@ https://open-api.yeahpay.net/gwp/checkout/openapi/v2/createIntent
     import java.util.UUID;
 
     String baseUrl =
-        "https://open-api.yeahpay.net";
+        "https://sandbox-api.yeahpay.net";
     String path = "/acceptance/sandbox/consent-payment/customers/query";
     String appId = System.getenv("YEAHPAY_APP_ID");
     String apiKey = System.getenv("YEAHPAY_API_KEY");
