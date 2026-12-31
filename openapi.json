@@ -1746,6 +1746,98 @@
         }
       }
     },
+    "/payment-link/links/payments/detail": {
+      "post": {
+        "tags": [
+          "支付链接"
+        ],
+        "summary": "查询支付链接付款详情",
+        "description": "按业务订单号查询单笔成功付款，返回付款人姓名、邮箱、电话、附言和地址。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentLinkPaymentDetailReq"
+              },
+              "example": {
+                "bizOrderNo": "PL-YYYYMMDD-XXXX",
+                "merchantId": "SAMPLE_MERCHANT_ID"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PaymentLinkResult"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PaymentLinkPaymentDetailResp"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getPaymentLinkPaymentDetail",
+        "servers": [
+          {
+            "url": "https://sandbox-api.yeahpay.net/acceptance/sandbox",
+            "description": "沙箱环境",
+            "x-environment": "sandbox"
+          },
+          {
+            "url": "https://open-api.yeahpay.net/acceptance/acceptance-open-api",
+            "description": "生产环境",
+            "x-environment": "production"
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PaymentLinkVersionHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TimestampHeader"
+          },
+          {
+            "name": "algorithm",
+            "in": "header",
+            "required": true,
+            "description": "签名算法，固定为 SHA-512",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SHA-512"
+              ],
+              "default": "SHA-512"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/NonceHeader"
+          }
+        ],
+        "x-mint": {
+          "content": "<p className=\"yeahpay-api-utilities\"><a href=\"/api-authentication\">请求授权</a> · <a href=\"/api-tester?operationId=getPaymentLinkPaymentDetail\">在线签名调试</a></p>",
+          "metadata": {
+            "zh-CN_link": "/api-reference/%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5/%E6%9F%A5%E8%AF%A2%E6%94%AF%E4%BB%98%E9%93%BE%E6%8E%A5%E4%BB%98%E6%AC%BE%E8%AF%A6%E6%83%85",
+            "en_link": "/en/api-reference/payment-links/get-payment-link-payment-details",
+            "zh-Hant_link": "/zh-hk/api-reference/%E6%94%AF%E4%BB%98%E9%80%A3%E7%B5%90/%E6%9F%A5%E8%A9%A2%E6%94%AF%E4%BB%98%E9%80%A3%E7%B5%90%E4%BB%98%E6%AC%BE%E8%A9%B3%E6%83%85"
+          }
+        }
+      }
+    },
     "/payment-link/links/modify": {
       "post": {
         "tags": [
@@ -5861,6 +5953,28 @@
           }
         ]
       },
+      "PaymentLinkPaymentDetailReq": {
+        "type": "object",
+        "required": [
+          "merchantId",
+          "bizOrderNo"
+        ],
+        "properties": {
+          "merchantId": {
+            "type": "string",
+            "description": "商户编号，必须与 appId 绑定的商户一致",
+            "example": "SAMPLE_MERCHANT_ID"
+          },
+          "bizOrderNo": {
+            "type": "string",
+            "description": "业务订单号，取“查询支付链接详情”返回的 payments.records[].bizOrderNo。付款不存在、不属于该商户或未支付成功时返回 290106"
+          }
+        },
+        "example": {
+          "bizOrderNo": "PL-YYYYMMDD-XXXX",
+          "merchantId": "SAMPLE_MERCHANT_ID"
+        }
+      },
       "PaymentLinkDetailResp": {
         "type": "object",
         "properties": {
@@ -6044,24 +6158,6 @@
                       "type": "integer",
                       "format": "int64",
                       "description": "秒级 Unix 时间戳"
-                    },
-                    "customerName": {
-                      "type": "string"
-                    },
-                    "customerEmail": {
-                      "type": "string"
-                    },
-                    "customerPhone": {
-                      "type": "string"
-                    },
-                    "customerRemark": {
-                      "type": "string"
-                    },
-                    "billingAddress": {
-                      "type": "string"
-                    },
-                    "shippingAddress": {
-                      "type": "string"
                     }
                   }
                 }
@@ -6079,6 +6175,73 @@
                 "type": "integer"
               }
             }
+          }
+        }
+      },
+      "PaymentLinkPaymentDetailResp": {
+        "type": "object",
+        "properties": {
+          "linkId": {
+            "type": "string",
+            "description": "链接ID"
+          },
+          "orderNo": {
+            "type": "string",
+            "description": "我方支付订单号"
+          },
+          "bizOrderNo": {
+            "type": "string",
+            "description": "业务订单号，形如 PL-YYYYMMDD-XXXX"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "支付金额（分）"
+          },
+          "refundAmount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "退款金额（分）"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "paymentMethod": {
+            "type": "string",
+            "description": "支付方式名称，如 AMEX_CARD"
+          },
+          "payCatalog": {
+            "type": "string",
+            "description": "支付类目，如 amex / wechat"
+          },
+          "paidTime": {
+            "type": "integer",
+            "format": "int64",
+            "description": "秒级 Unix 时间戳"
+          },
+          "customerName": {
+            "type": "string",
+            "description": "买家姓名"
+          },
+          "customerEmail": {
+            "type": "string",
+            "description": "买家邮箱"
+          },
+          "customerPhone": {
+            "type": "string",
+            "description": "买家电话"
+          },
+          "customerRemark": {
+            "type": "string",
+            "description": "买家附言"
+          },
+          "billingAddress": {
+            "type": "string",
+            "description": "账单地址"
+          },
+          "shippingAddress": {
+            "type": "string",
+            "description": "配送地址"
           }
         }
       },

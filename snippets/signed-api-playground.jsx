@@ -149,7 +149,7 @@ export const SignedApiPlayground = ({ locale = "en" }) => {
     },
   }
   // BEGIN AUTO-GENERATED OPENAPI OPERATIONS
-  // Source fingerprint: 3f750a3f7527290c
+  // Source fingerprint: cf209b45bd49fae5
   const operationDefinitions = [
     {
       "operationId": "getRedirectUrl",
@@ -553,6 +553,22 @@ export const SignedApiPlayground = ({ locale = "en" }) => {
         "includePayments": true,
         "paymentPage": 1,
         "paymentPageSize": 10,
+        "merchantId": "SAMPLE_MERCHANT_ID"
+      }
+    },
+    {
+      "operationId": "getPaymentLinkPaymentDetail",
+      "method": "POST",
+      "path": "/payment-link/links/payments/detail",
+      "summaryZh": "查询支付链接付款详情",
+      "summaryEn": "Get Payment Link Payment Details",
+      "summaryHk": "查詢支付連結付款詳情",
+      "serverUrls": {
+        "sandbox": "https://sandbox-api.yeahpay.net/acceptance/sandbox",
+        "production": "https://open-api.yeahpay.net/acceptance/acceptance-open-api"
+      },
+      "sampleBody": {
+        "bizOrderNo": "PL-YYYYMMDD-XXXX",
         "merchantId": "SAMPLE_MERCHANT_ID"
       }
     },
